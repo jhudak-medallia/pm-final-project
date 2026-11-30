@@ -37,20 +37,28 @@
 - **Goal:** Make in-app confirmation the fastest and most trustworthy option at every stop.
 - **Target user:** A frontline driver running 40+ stops a day, often on weak signal.
 - **Must-haves (B11):**
-  1. One-tap **Mark Delivered** from the stop screen, with failed delivery one more tap away.
+  1. One-tap **Mark Delivered** from the stop screen, with failed delivery one more tap away. When an account requires a photo, the Delivered tap opens the camera and the shutter confirms, so there's no extra confirm screen.
   2. **Start Route** pinned to the home screen.
   3. The stop list is **cached on the device**, so a crash or lost signal never wipes the remaining route.
   4. The Android 12/13 crash on 40+ stop routes is fixed.
   5. **POD photo uploads queue and retry in the background**, with a visible "sent / pending" state.
 - **Must-have (B6):** Push alert when dispatch changes the route, with a tap to open the updated stop list.
 - **Out of scope:** AI ETA (B7), coordinator tooling (B3/B4/B5/B10), exec analytics (B8), and any new driver-facing feature that doesn't remove a tap, a crash or a failed upload.
-- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; ≥40% fewer taps and less time to Mark Delivered; first-attempt POD success above ~65%.
+- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; ≥40% fewer taps (not counting a required photo shutter) and less time to Mark Delivered; first-attempt POD success above ~65%.
 - **Guardrails:** Delivery accuracy and failed-delivery rate may not drop more than 5%. Crash rate on long routes may not increase. Adoption of route optimizer, live dispatch and compliance checklist may not drop more than 5%.
 - **Risk to watch:** One-tap delivery could cause mis-taps. Mitigate with a 5-second undo and a check against the GPS location ("you're 300 m from this stop").
 
 ## Wireframes / prototype
 
-_[screenshot or link to your prototype]_
+Clickable prototype of B11 + B6: [`04-roadmap/prototype.html`](prototype.html). Download it and open it in a browser. Once GitHub Pages is on, it's also at https://jhudak-medallia.github.io/pm-final-project/04-roadmap/prototype.html.
+
+![Prototype: one-tap Delivered with an offline photo queue, a route-change push alert, and undo](prototype.png)
+
+The panel beside the phone runs four scenarios:
+1. **Lose signal:** the photo queues and auto-sends when signal returns.
+2. **Dispatch changes the route:** a B6 push alert opens the updated stop list.
+3. **Drift 300 m from the stop:** a GPS check appears before confirming.
+4. **Crash the app mid-route:** the route restores from the device with 0 stops lost.
 
 ---
 
@@ -64,7 +72,7 @@ _[screenshot or link to your prototype]_
 
 - **Where did you override Claude? (feature + old vs. new score or lane + why):** None of the B1–B10 items actually addressed the moment of misery, so Claude suggested a new feature, **B11 · Crash-Safe One-Tap Delivery**, based on user research feedback. The override was of my own instinct: I had picked **B7 for Now**, and it moved to **Later/Explore** because my M3 data shows only 11% adoption of predictive ETAs.
 - **Did Claude over-value a Sales/Eng request your M2 interviews don't support?:** No. Claude correctly parked **B8 · Fleet Analytics Manager View** as a sales exec request.
-- **Did it underweight something your M3 cohort/funnel data strongly supports?:** No, I agree with the priority assessments.
+- **Did it underweight something your M3 cohort/funnel data strongly supports?:** Yes. The backlog itself had a blind spot: none of B1–B10 addresses the driver at the doorstep. My M3 data points straight at it: 3 taps across 3 screens to Mark Delivered, about 35% of proof-of-delivery uploads failing silently on weak signal, and crashes on 40+ stop routes that push 5 of 7 drivers to paper manifests. Most of the backlog (B3, B4, B5, B10) serves Coordinators instead. That gap is why I added **B11 · Crash-Safe One-Tap Delivery** and made it the Now major project.
 
 ### Check the roadmap before you ship
 
