@@ -62,25 +62,15 @@ _[screenshot or link to your prototype]_
 
 ### Override with your evidence
 
-- **Where did you override Claude? (feature + old vs. new score or lane + why):** _[Insert Claude's original score or lane for each.]_ I moved **B7 from my own Now pick to Later/Explore**. My M3 data lists predictive ETAs (11%) among the features drivers *don't* use, and all 7 focus-group drivers ranked core-action speed above any new feature. Adding an ETA inline at the doorstep adds the clutter my moment of misery describes. I kept **B6 in Now, as the quick win rather than the major project**. It brings route changes into the app instead of WhatsApp, but it doesn't fix the doorstep.
-- **Did Claude over-value a Sales/Eng request your M2 interviews don't support?:** _[Confirm against Claude's scoring.]_ **B8 Fleet Analytics Manager View (Sales)** serves an exec persona. My M2 research says admin and reporting are already the product's strength, while frontline reliability is what's failing. In the other direction, Engineering rated "core actions buried 2–3 levels deep" as only Medium, even though research ties it directly to adoption and renewal risk.
-- **Did it underweight something your M3 cohort/funnel data strongly supports?:** Yes. **The backlog has no item for the doorstep at all.** My M3 hypothesis, workflow data and ~35% POD upload failure rate all point to one-tap Mark Delivered, Start Route on home, and a crash-safe offline stop list. I added this as **B11 · Crash-Safe One-Tap Delivery**, sourced from M2 UXR, M2 bug reports and M3 data. Most of the existing backlog (B3, B4, B5, B10) targets Coordinators, not my driver persona.
+- **Where did you override Claude? (feature + old vs. new score or lane + why):** None of the B1–B10 items actually addressed the moment of misery, so Claude suggested a new feature, **B11 · Crash-Safe One-Tap Delivery**, based on user research feedback. The override was of my own instinct: I had picked **B7 for Now**, and it moved to **Later/Explore** because my M3 data shows only 11% adoption of predictive ETAs.
+- **Did Claude over-value a Sales/Eng request your M2 interviews don't support?:** No. Claude correctly parked **B8 · Fleet Analytics Manager View** as a sales exec request.
+- **Did it underweight something your M3 cohort/funnel data strongly supports?:** No, I agree with the priority assessments.
 
 ### Check the roadmap before you ship
 
-- **My Now lane: one major project + one quick win, and what each ships:**
-  - **Major project, B11 Crash-Safe One-Tap Delivery:** one-tap Mark Delivered, Start Route on home, stop list cached on the device, the Android 12/13 40+ stop crash fixed, and POD photos that retry in the background with a visible status.
-  - **Quick win, B6 Driver Alert Notifications:** a push alert on route changes, so drivers stop relying on dispatch's WhatsApp group for updates.
-- **My 70 / 20 / 10 check: mix reported in the file matches what I intend to ship:**
-  - **70% core:** B11 and B6, driver core-loop reliability and speed.
-  - **20% adjacent:** B1 and B2, the driver's compliance and admin time.
-  - **10% explore:** B7, re-scoped as a dispatcher/customer-facing ETA test.
-- **What I cut, and the "no" I'm protecting the scope from:** I'm saying no to any new driver-facing feature in Now, AI ETA (B7) included. Every Now item has to remove a tap, a crash or a failed upload. I'm also saying no to Coordinator and exec tooling (B3, B4, B5, B8, B10) this cycle, because it serves a different persona and doesn't move in-app confirmation.
-- **My Later backlog: explore bets and requests I'm parking, and where each came from:**
-  - B7 AI ETA, from M3 Adoption (an explore bet).
-  - B3 Shift Handoff Wizard, from M2 UXR.
-  - B4 Mobile-First Coordinator Dashboard, from M2 Journey.
-  - B5 Step Progress Indicator, from M3 Funnel.
-  - B8 Fleet Analytics, from Sales.
-  - B9 Audit Trail Export, from Legal/CS. Pull it forward if it's contractually required.
-  - B10 Coordinator Training, from CS.
+- **My Now lane: one major project + one quick win, and what each ships:** Both projects improve driver efficiency, save time and drive more in-app engagement.
+  - **Major project, B11 Crash-Safe One-Tap Delivery:** ships one-tap Mark Delivered, Start Route on the home screen, an on-device stop list that survives crashes, and proof-of-delivery photo uploads that retry in the background.
+  - **Quick win, B6 Driver Alert Notifications:** ships push alerts for route changes, so drivers get updates in the app instead of through the WhatsApp group.
+- **My 70 / 20 / 10 check: mix reported in the file matches what I intend to ship:** Yes, the mix aligns with the key persona and goals: **70% core** (B11, B6), **20% adjacent** (B1, B2), **10% explore** (B7).
+- **What I cut, and the "no" I'm protecting the scope from:** The roadmap cuts the admin, coordinator and sales exec feature asks (B3, B4, B5, B8, B10).
+- **My Later backlog: explore bets and requests I'm parking, and where each came from:** I like **B7 Contextual AI ETA Display (M3 Adoption)** as an explore bet once the core metric movers are shipped, to test whether it's actually valuable. Parked requests: B3 (M2 UXR), B4 (M2 Journey), B5 (M3 Funnel), B8 (Sales), B9 (Legal/CS) and B10 (CS).
