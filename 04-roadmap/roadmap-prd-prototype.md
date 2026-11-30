@@ -70,7 +70,7 @@
 
 | # | Screen | UI elements |
 |---|---|---|
-| 1 | **Entry point: Stop screen** | Progress ("Stop 12 of 42 · 11 done"); address and delivery note; parcel ID; signal indicator; photo status pill ("All photos sent" or "N waiting for signal"); a large **Delivered** button in the thumb zone (at least 64 px tall, no scrolling); a "Route restored · resuming Stop N" banner shown after a relaunch |
+| 1 | **Entry point: Stop screen** | Progress ("Stop 12 of 42 · 11 done"); address and delivery note; parcel ID; signal indicator; a neutral notice **only when earlier photos are still waiting** ("⏳ 2 earlier photos waiting for signal · will send automatically"), hidden when everything has sent so nothing on this screen suggests the current stop is done; a large **Delivered** button in the thumb zone (at least 64 px tall, no scrolling); a "Route restored · resuming Stop N" banner shown after a relaunch |
 | 2 | **Feature core: Proof-of-delivery camera** | Full-screen viewfinder; stop number and address overlay so the driver can see which stop they're confirming; large shutter button (taking the photo confirms the delivery); **Cancel** (returns to Stop screen, nothing recorded) |
 | 3 | **Success: Delivery confirmed** | Checkmark with "Stop 12 delivered · 10:42"; "Saved on this phone"; photo status ("Photo sent" or "Photo waiting for signal, will send automatically"); next stop preview; **Next stop →** button; auto-advance to the next Stop screen after 2 seconds |
 
@@ -82,14 +82,14 @@
 4. **FR4 · Time per stop (M2).** Median time from opening the Stop screen to a recorded delivery is at least 40% lower than today's 3-screen flow.
 5. **FR5 · Works with no signal (M3).** 100% of deliveries confirmed with no signal are recorded on the phone and shown as delivered right away. No step in the flow waits on the network.
 6. **FR6 · Automatic photo sending (M3).** Queued photos send automatically, oldest first, when signal returns. They keep retrying until they're sent, and the driver is never asked to retake one.
-7. **FR7 · Honest status (M3).** The photo status always shows the real count ("Sent" or "N waiting for signal"). "Sent" appears only after the upload succeeds.
+7. **FR7 · Honest status (M3).** Each photo's status is confirmed on the Success screen for the stop just delivered ("Photo sent" or "Photo waiting for signal"), and "Sent" appears only after the upload succeeds. The Stop screen shows no status when everything has sent, and a waiting notice with the real count when it hasn't.
 
 **Smart behaviors**
 
 | Situation | Outcome |
 |---|---|
 | **If** the photo is taken with no signal | **Then** record the delivery on the phone, show the Success screen with "Photo waiting for signal," and add 1 to the waiting count. |
-| **If** signal returns while photos are waiting | **Then** send them automatically, oldest first, and change the pill to "All photos sent" once the waiting count reaches 0. |
+| **If** signal returns while photos are waiting | **Then** send them automatically, oldest first, and remove the waiting notice from the Stop screen once the count reaches 0. |
 | **If** the app crashes or is force-closed mid-route | **Then** relaunch on the first undelivered stop with "Route restored · resuming Stop N." Deliveries and waiting photos are kept. |
 | **If** the driver cancels the camera | **Then** return to the Stop screen. The stop stays undelivered and nothing is recorded. |
 | **If** the driver double-taps Delivered or the shutter | **Then** ignore the second tap, so one stop is never recorded twice. |

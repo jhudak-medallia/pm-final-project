@@ -120,7 +120,7 @@
         </div>
         <div class="content">
           <div class="banner" id="restored" role="status"></div>
-          <div class="pill ok" id="pill" role="status">✓ All photos sent</div>
+          <div class="pill wait" id="pill" role="status" hidden></div>
           <div class="card"><div class="k">Parcel</div><div><b id="parcel">#RL-88212</b> · 1 item</div></div>
         </div>
         <div class="thumb">
@@ -209,10 +209,12 @@ function show(name) {
 }
 
 function renderPill(el) {
+  // Shown only when earlier photos are still waiting. Nothing to report means nothing on screen.
   const w = device.queue.length + pending.size;
-  el.className = "pill " + (w ? "wait" : "ok");
-  if (!w) { el.textContent = "✓ All photos sent"; return; }
-  el.textContent = ui.online ? `⏳ Sending ${w} photo${w > 1 ? "s" : ""}…` : `⏳ ${w} photo${w > 1 ? "s" : ""} waiting for signal`;
+  el.hidden = !w;
+  if (!w) return;
+  const n = `${w} earlier photo${w > 1 ? "s" : ""}`;
+  el.textContent = ui.online ? `⏳ Sending ${n}…` : `⏳ ${n} waiting for signal · will send automatically`;
 }
 
 function renderStop() {
@@ -294,6 +296,7 @@ function upload(photo) {
 }
 function flushQueue() {
   const items = device.queue.splice(0);        // oldest first
+  items.forEach(p => pending.add(p.stop));     // show "sending" straight away, no flicker
   items.forEach((p, i) => setTimeout(() => upload(p), i * 150));
   refresh();
 }
