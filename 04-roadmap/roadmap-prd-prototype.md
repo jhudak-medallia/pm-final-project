@@ -15,7 +15,7 @@
 
 | Lane | Item | Bucket | Why it's here |
 |---|---|---|---|
-| **Now** (weeks 0–8) · major project | **B11 · Crash-Safe One-Tap Delivery** *(added from M2/M3 evidence)* | Core (70%) | It's the only item that removes the doorstep friction and the crash risk behind paper manifests. It directly moves in-app confirmation. |
+| **Now** (weeks 0–8) · major project | **B11 · Crash-Safe Fast Delivery** *(added from M2/M3 evidence)* | Core (70%) | It's the only item that removes the doorstep friction and the crash risk behind paper manifests. It directly moves in-app confirmation. |
 | **Now** · quick win | **B6 · Driver Alert Notifications** | Core (70%) | Route changes reach drivers in-app instantly instead of after 8–15 minutes or over WhatsApp. It takes over the job dispatch's WhatsApp group does today. |
 | **Next** (quarter 2) | **B1 · One-Click Compliance Checklist** | Adjacent (20%) | The compliance step takes 14.6 minutes. That's the next-largest time cost in the driver's shift, and checklist adoption is a guardrail. |
 | **Next** | **B2 · Smart Daily Report Auto-Fill** | Adjacent (20%) | Cuts end-of-shift admin. This gets more reliable once B11 makes in-app delivery data trustworthy. |
@@ -26,7 +26,7 @@
 
 **Milestones**
 
-1. **Week 0:** Instrument the baseline for in-app confirmation %, taps and time to Mark Delivered, first-attempt POD upload success, and crash rate on long routes.
+1. **Week 0:** Instrument the baseline for in-app confirmation %, median time per stop (arriving to Mark Delivered), first-attempt POD upload success, and crash rate on long routes.
 2. **Weeks 1–4:** Ship B6 and pin Start Route to the home screen. Ship the Android 12/13 long-route crash fix behind a feature flag.
 3. **Weeks 4–8:** Ship the streamlined Mark Delivered flow (tap Delivered, then take the photo) with offline stop-list caching and background POD retry. Compare against a holdout cohort.
 4. **Week 8:** Decide to scale, pivot or roll back, using the M3 thresholds. Monitor for 3 months after that.
@@ -44,7 +44,7 @@
   5. **POD photo uploads queue and retry in the background**, with a visible "sent / pending" state.
 - **Must-have (B6):** Push alert when dispatch changes the route, with a tap to open the updated stop list.
 - **Out of scope:** AI ETA (B7), coordinator tooling (B3/B4/B5/B10), exec analytics (B8), and any new driver-facing feature that doesn't remove a tap, a crash or a failed upload.
-- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; Mark Delivered goes from 3 taps across 3 screens to tap Delivered + take photo on one screen, with ≥40% less time per stop; first-attempt POD success above ~65%.
+- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; ≥40% reduction in median time per stop (arriving to Mark Delivered); first-attempt POD success above ~65%.
 - **Guardrails:** Delivery accuracy and failed-delivery rate may not drop more than 5%. Crash rate on long routes may not increase. Adoption of route optimizer, live dispatch and compliance checklist may not drop more than 5%.
 - **Risk to watch:** A faster flow could cause mis-deliveries. The photo step already acts as a natural confirmation. Back it up with a 5-second undo and a check against the GPS location ("you're 300 m from this stop").
 
@@ -70,14 +70,14 @@ The panel beside the phone runs four scenarios:
 
 ### Override with your evidence
 
-- **Where did you override Claude? (feature + old vs. new score or lane + why):** None of the B1–B10 items actually addressed the moment of misery, so Claude suggested a new feature, **B11 · Crash-Safe One-Tap Delivery**, based on user research feedback. The override was of my own instinct: I had picked **B7 for Now**, and it moved to **Later/Explore** because my M3 data shows only 11% adoption of predictive ETAs.
+- **Where did you override Claude? (feature + old vs. new score or lane + why):** None of the B1–B10 items actually addressed the moment of misery, so Claude suggested a new feature, **B11 · Crash-Safe Fast Delivery**, based on user research feedback. The override was of my own instinct: I had picked **B7 for Now**, and it moved to **Later/Explore** because my M3 data shows only 11% adoption of predictive ETAs.
 - **Did Claude over-value a Sales/Eng request your M2 interviews don't support?:** No. Claude correctly parked **B8 · Fleet Analytics Manager View** as a sales exec request.
-- **Did it underweight something your M3 cohort/funnel data strongly supports?:** Yes. The backlog itself had a blind spot: none of B1–B10 addresses the driver at the doorstep. My M3 data points straight at it: 3 taps across 3 screens to Mark Delivered, about 35% of proof-of-delivery uploads failing silently on weak signal, and crashes on 40+ stop routes that push 5 of 7 drivers to paper manifests. Most of the backlog (B3, B4, B5, B10) serves Coordinators instead. That gap is why I added **B11 · Crash-Safe One-Tap Delivery** and made it the Now major project.
+- **Did it underweight something your M3 cohort/funnel data strongly supports?:** Yes. The backlog itself had a blind spot: none of B1–B10 addresses the driver at the doorstep. My M3 data points straight at it: 3 taps across 3 screens to Mark Delivered, about 35% of proof-of-delivery uploads failing silently on weak signal, and crashes on 40+ stop routes that push 5 of 7 drivers to paper manifests. Most of the backlog (B3, B4, B5, B10) serves Coordinators instead. That gap is why I added **B11 · Crash-Safe Fast Delivery** and made it the Now major project.
 
 ### Check the roadmap before you ship
 
 - **My Now lane: one major project + one quick win, and what each ships:** Both projects improve driver efficiency, save time and drive more in-app engagement.
-  - **Major project, B11 Crash-Safe One-Tap Delivery:** ships a Mark Delivered flow of tap Delivered + take photo on one screen (replacing 3 taps across 3 screens), Start Route on the home screen, an on-device stop list that survives crashes, and proof-of-delivery photo uploads that retry in the background.
+  - **Major project, B11 Crash-Safe Fast Delivery:** ships a Mark Delivered flow of tap Delivered + take photo on one screen (replacing 3 taps across 3 screens), Start Route on the home screen, an on-device stop list that survives crashes, and proof-of-delivery photo uploads that retry in the background.
   - **Quick win, B6 Driver Alert Notifications:** ships push alerts for route changes, so drivers get updates in the app instead of through the WhatsApp group.
 - **My 70 / 20 / 10 check: mix reported in the file matches what I intend to ship:** Yes, the mix aligns with the key persona and goals: **70% core** (B11, B6), **20% adjacent** (B1, B2), **10% explore** (B7).
 - **What I cut, and the "no" I'm protecting the scope from:** The roadmap cuts the admin, coordinator and sales exec feature asks (B3, B4, B5, B8, B10).
