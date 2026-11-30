@@ -3,299 +3,359 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RouteLogic Velocity · Crash-Safe Fast Delivery (B11 + B6 prototype)</title>
+<title>RouteLogic Velocity · B11 Crash-Safe Fast Delivery · prototype</title>
 <style>
+  /* Every text/background pair below meets at least 4.5:1 contrast (checked for both themes). */
   :root {
-    --bg: #f4f3f0; --panel: #fcfcfb; --line: #e2e1dc;
-    --ink: #0b0b0b; --ink-2: #52514e; --muted: #77766f;
-    --brand: #2a78d6; --brand-ink: #fff;
-    --good: #0b8a0b; --good-bg: #e6f4e6;
-    --warn: #8a5a00; --warn-bg: #fff3d6;
-    --bad: #b52f2f; --bad-bg: #fbe7e7;
+    --bg: #eeede9; --surface: #ffffff; --surface-2: #f4f3f0; --line: #d6d4cd;
+    --ink: #111111; --ink-2: #474641;
+    --accent: #1a5fb4; --accent-ink: #ffffff;
+    --go: #0b6b2e; --go-ink: #ffffff;
+    --ok-bg: #e3f2e7; --ok-ink: #0b5a26;
+    --wait-bg: #fff1cc; --wait-ink: #6b4500;
+    --info-bg: #e2ecf8; --info-ink: #143f78;
+    --frame: #1c1c1c;
+  }
+  [data-theme="dark"] {
+    --bg: #0d0d0c; --surface: #1a1a19; --surface-2: #242422; --line: #3d3d3a;
+    --ink: #f2f1ee; --ink-2: #c2c1b9;
+    --accent: #8ab8f5; --accent-ink: #0b0b0b;
+    --go: #5fd08a; --go-ink: #07230f;
+    --ok-bg: #173b23; --ok-ink: #a8e8bd;
+    --wait-bg: #3d2f05; --wait-ink: #ffd97a;
+    --info-bg: #15294a; --info-ink: #b9d4fb;
+    --frame: #000000;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { display: flex; gap: 32px; justify-content: center; align-items: flex-start;
-    padding: 32px 16px; flex-wrap: wrap; }
-  h1 { font-size: 18px; margin: 0 0 4px; }
-  .sub { color: var(--ink-2); margin: 0 0 16px; font-size: 13px; }
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; padding: 28px 16px; }
 
   /* Phone */
-  .phone { width: 360px; height: 740px; background: #111; border-radius: 40px; padding: 12px;
-    box-shadow: 0 20px 40px rgba(0,0,0,.18); flex: none; }
-  .screen { position: relative; width: 100%; height: 100%; background: var(--panel);
-    border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; }
-  .statusbar { display: flex; justify-content: space-between; padding: 10px 22px 6px;
-    font-size: 12px; font-weight: 600; }
-  .appbar { padding: 6px 18px 12px; border-bottom: 1px solid var(--line); }
-  .appbar .title { font-weight: 700; font-size: 17px; }
-  .appbar .meta { color: var(--muted); font-size: 12px; }
-  .body { flex: 1; overflow-y: auto; padding: 16px 18px; }
-  .view { display: none; } .view.active { display: block; }
+  .phone { width: 360px; height: 740px; background: var(--frame); border-radius: 40px; padding: 12px; flex: none;
+    box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  .screen { position: relative; height: 100%; background: var(--surface); border-radius: 30px; overflow: hidden;
+    display: flex; flex-direction: column; }
+  .status { display: flex; justify-content: space-between; padding: 10px 22px 4px; font-size: 13px; font-weight: 600; }
+  .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .view.on { display: flex; }
 
-  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
-    padding: 4px 10px; border-radius: 999px; }
-  .pill.good { background: var(--good-bg); color: var(--good); }
-  .pill.warn { background: var(--warn-bg); color: var(--warn); }
-  .pill.bad  { background: var(--bad-bg);  color: var(--bad); }
+  /* Screen 1: Stop */
+  .head { padding: 8px 20px 14px; border-bottom: 1px solid var(--line); }
+  .progress { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+  .bar { height: 6px; background: var(--surface-2); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--go); }
+  .stopno { font-size: 26px; font-weight: 800; margin-top: 8px; }
+  .addr { font-size: 17px; }
+  .note { color: var(--ink-2); font-size: 14px; }
+  .content { flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .pill { align-self: flex-start; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .pill.wait { background: var(--wait-bg); color: var(--wait-ink); }
+  .card { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; }
+  .k { font-size: 13px; color: var(--ink-2); }
+  .banner { background: var(--info-bg); color: var(--info-ink); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14px; display: none; }
+  .banner.on { display: block; }
+  .thumb { margin-top: auto; padding: 0 20px 22px; }
+  .deliver { width: 100%; min-height: 96px; border-radius: 18px; background: var(--go); color: var(--go-ink);
+    font-size: 26px; font-weight: 800; }
+  .deliver:disabled { background: var(--surface-2); color: var(--ink-2); cursor: default; }
 
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .big { font-size: 28px; font-weight: 800; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .k { color: var(--muted); font-size: 12px; }
+  /* Screen 2: Camera (always dark, high contrast) */
+  .camera { background: #000; color: #fff; }
+  .viewfinder { flex: 1; margin: 12px; border-radius: 16px; border: 2px dashed #8a8a8a;
+    display: grid; place-items: center; text-align: center; color: #e6e6e6; padding: 20px; }
+  .camtop { padding: 8px 20px; font-weight: 700; }
+  .camtop span { display: block; font-weight: 400; color: #d0d0d0; font-size: 14px; }
+  .cambar { display: flex; align-items: center; justify-content: space-between; padding: 10px 28px 30px; }
+  .cancel { background: none; color: #fff; font-weight: 700; padding: 12px 4px; min-width: 70px; text-align: left; }
+  .shutter { width: 84px; height: 84px; border-radius: 50%; background: #fff; border: 7px solid #9a9a9a; }
 
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; }
-  .primary { width: 100%; background: var(--brand); color: var(--brand-ink); font-weight: 800;
-    font-size: 20px; padding: 22px; }
-  .deliver { width: 100%; background: var(--good); color: #fff; font-weight: 800; font-size: 22px;
-    padding: 30px 16px; }
-  .secondary { width: 100%; background: #fff; border: 1px solid var(--line); color: var(--ink);
-    font-weight: 600; padding: 14px; margin-top: 10px; }
-  .link { background: none; color: var(--brand); font-weight: 600; padding: 4px 0; }
+  /* Screen 3: Success */
+  .success { align-items: center; text-align: center; padding: 0 24px; }
+  .tick { width: 96px; height: 96px; border-radius: 50%; background: var(--go); color: var(--go-ink);
+    display: grid; place-items: center; font-size: 52px; font-weight: 800; margin: 56px auto 16px; }
+  .success h2 { margin: 0; font-size: 26px; }
+  .saved { margin: 6px 0 14px; color: var(--ink-2); }
+  .nextcard { width: 100%; text-align: left; margin-top: 20px; }
+  .next { width: 100%; min-height: 64px; border-radius: 16px; background: var(--accent); color: var(--accent-ink);
+    font-size: 20px; font-weight: 800; margin-top: auto; margin-bottom: 22px; }
+  .auto { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
 
-  .stoplist { list-style: none; padding: 0; margin: 0; }
-  .stoplist li { display: flex; gap: 10px; align-items: center; padding: 10px 0;
-    border-bottom: 1px solid var(--line); font-size: 14px; }
-  .stoplist .n { width: 28px; height: 28px; border-radius: 50%; background: var(--bg);
-    display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
-  .stoplist li.done .n { background: var(--good-bg); color: var(--good); }
-  .stoplist li.current { font-weight: 700; }
-  .stoplist li.current .n { background: var(--brand); color: #fff; }
-  .stoplist li.changed { background: var(--warn-bg); }
-
-  /* Overlays */
-  .banner { position: absolute; left: 10px; right: 10px; top: 36px; background: #1b1b1b; color: #fff;
-    border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 20px rgba(0,0,0,.3);
-    transform: translateY(-140%); transition: transform .3s; z-index: 5; cursor: pointer; }
-  .banner.show { transform: translateY(0); }
-  .banner .app { font-size: 11px; opacity: .7; }
-  .toast { position: absolute; left: 14px; right: 14px; bottom: 18px; background: #1b1b1b; color: #fff;
-    border-radius: 12px; padding: 12px 14px; display: none; align-items: center;
-    justify-content: space-between; z-index: 4; }
-  .toast.show { display: flex; }
-  .toast button { background: none; color: #8ec2ff; font-weight: 700; }
-  .sheet { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; z-index: 6; }
-  .sheet.show { display: flex; }
-  .sheet .inner { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 18px; }
-  .crash { position: absolute; inset: 0; background: #000; color: #fff; display: none;
-    place-items: center; text-align: center; z-index: 7; padding: 30px; }
-  .crash.show { display: grid; }
-  .camera { position: absolute; inset: 0; background: #222; display: none; flex-direction: column;
-    justify-content: flex-end; align-items: center; z-index: 6; padding-bottom: 40px; color: #fff; }
-  .camera.show { display: flex; }
-  .shutter { width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 6px solid #888; }
+  /* Crash overlay */
+  .crash { position: absolute; inset: 0; background: #000; color: #fff; display: none; place-items: center; text-align: center; padding: 28px; z-index: 5; }
+  .crash.on { display: grid; }
+  .crash p { color: #d9d9d9; }
+  .relaunch { background: #fff; color: #000; font-weight: 800; padding: 16px 22px; border-radius: 14px; margin-top: 16px; }
 
   /* Demo panel */
-  .panel { width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-  .panel h2 { font-size: 14px; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
-  .panel button { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line);
-    padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; }
-  .panel button:hover { border-color: var(--brand); }
-  .metric { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
-  .metric b { font-variant-numeric: tabular-nums; }
-  .note { font-size: 12px; color: var(--muted); }
+  .panel { width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .panel h1 { font-size: 19px; margin: 0 0 4px; }
+  .panel .sub { color: var(--ink-2); font-size: 14px; margin: 0 0 14px; }
+  .panel h2 { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin: 18px 0 8px; }
+  .ctl { display: block; width: 100%; text-align: left; background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; font-weight: 600; }
+  .ctl:hover { border-color: var(--accent); }
+  .m { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .m b { font-variant-numeric: tabular-nums; }
+  .foot { font-size: 13px; color: var(--ink-2); margin-top: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="phone" aria-label="Driver app prototype">
+    <div class="screen">
+      <div class="status"><span>10:42</span><span id="sig">▮▮▮▮ 4G</span></div>
 
-  <!-- PHONE -->
-  <div class="phone">
-    <div class="screen" id="screen">
-      <div class="statusbar"><span>9:41</span><span id="signal">●●●● 4G</span></div>
-
-      <div class="banner" id="banner" onclick="openChangedRoute()">
-        <div class="app">ROUTELOGIC · now</div>
-        <div><b>Route updated by dispatch</b></div>
-        <div id="bannerText" style="font-size:13px">Stop 15 moved before Stop 13. Tap to view.</div>
-      </div>
-
-      <!-- HOME -->
-      <div class="view active" id="v-home">
-        <div class="appbar">
-          <div class="title">Good morning, Sam</div>
-          <div class="meta">Route R-112 · North depot</div>
+      <!-- SCREEN 1 · Entry point: Stop screen -->
+      <section class="view on" id="v-stop" aria-label="Stop screen">
+        <div class="head">
+          <div class="progress" id="progress">Stop 12 of 42 · 11 done</div>
+          <div class="bar"><i id="barfill"></i></div>
+          <div class="stopno" id="stopno">Stop 12</div>
+          <div class="addr" id="addr">48 Harbour St</div>
+          <div class="note" id="dnote">Leave at rear loading dock</div>
         </div>
-        <div class="body">
-          <div class="card">
-            <div class="row"><span class="k">Today's route</span><span class="pill good" id="cachePill">✓ Saved on device</span></div>
-            <div class="big">42 stops</div>
-            <div class="k">Est. 7h 10m · first stop 0.8 km</div>
-          </div>
-          <button class="primary" onclick="startRoute()">▶ Start Route</button>
-          <p class="note" style="margin-top:12px">Start Route is pinned here: one tap instead of 2–3 menu levels.</p>
-          <button class="link" onclick="show('v-list')">View all stops</button>
+        <div class="content">
+          <div class="banner" id="restored" role="status"></div>
+          <div class="pill ok" id="pill" role="status">✓ All photos sent</div>
+          <div class="card"><div class="k">Parcel</div><div><b id="parcel">#RL-88212</b> · 1 item</div></div>
         </div>
-      </div>
+        <div class="thumb">
+          <button class="deliver" id="deliverBtn" onclick="tapDelivered()">✓ Delivered</button>
+        </div>
+      </section>
 
-      <!-- STOP -->
-      <div class="view" id="v-stop">
-        <div class="appbar">
-          <div class="row">
-            <div>
-              <div class="title" id="stopTitle">Stop 12 of 42</div>
-              <div class="meta" id="stopAddr">48 Harbour St · Leave at rear loading dock</div>
-            </div>
-            <button class="link" onclick="show('v-list')">List</button>
-          </div>
+      <!-- SCREEN 2 · Feature core: Proof-of-delivery camera -->
+      <section class="view camera" id="v-cam" aria-label="Proof of delivery camera">
+        <div class="camtop" id="camtop">Stop 12 · <span>48 Harbour St</span></div>
+        <div class="viewfinder">Point at the parcel at the door.<br>Taking the photo confirms the delivery.</div>
+        <div class="cambar">
+          <button class="cancel" onclick="cancelCamera()">Cancel</button>
+          <button class="shutter" id="shutter" onclick="takePhoto()" aria-label="Take photo and confirm delivery"></button>
+          <span style="min-width:70px"></span>
         </div>
-        <div class="body">
-          <div class="row" style="margin-bottom:12px">
-            <span class="pill good" id="gpsPill">📍 At stop (12 m)</span>
-            <span class="pill good" id="uploadPill">✓ All photos sent</span>
-          </div>
-          <div class="card">
-            <div class="k">Package</div>
-            <div><b id="pkg">1 parcel · #RL-88213</b></div>
-            <div class="k" style="margin-top:6px">Photo required by this account</div>
-          </div>
-          <button class="deliver" onclick="deliver()">✓ Delivered</button>
-          <button class="secondary" onclick="show('v-fail')">Couldn't deliver</button>
+      </section>
+
+      <!-- SCREEN 3 · Success / confirmation -->
+      <section class="view success" id="v-done" aria-label="Delivery confirmed">
+        <div class="tick" aria-hidden="true">✓</div>
+        <h2 id="doneTitle">Stop 12 delivered</h2>
+        <div class="saved" id="doneTime">10:42 · Saved on this phone</div>
+        <div class="pill" id="donePhoto" role="status" style="align-self:center"></div>
+        <div class="card nextcard"><div class="k">Next stop</div><div><b id="nextAddr">Stop 13 · 9 Mill Lane</b></div></div>
+        <div class="auto" id="autoText">Moving to next stop in 2s</div>
+        <button class="next" id="nextBtn" onclick="goNext()">Next stop →</button>
+      </section>
+
+      <div class="crash" id="crash" role="alert">
+        <div>
+          <div style="font-size:20px;font-weight:800">RouteLogic has stopped</div>
+          <p>Simulated Android 12/13 crash on a 42-stop route.</p>
+          <button class="relaunch" onclick="relaunch()">Reopen RouteLogic</button>
         </div>
       </div>
-
-      <!-- FAILED DELIVERY -->
-      <div class="view" id="v-fail">
-        <div class="appbar"><div class="title">Couldn't deliver</div><div class="meta">Pick a reason. One tap.</div></div>
-        <div class="body">
-          <button class="secondary" onclick="failed('No one home')">No one home</button>
-          <button class="secondary" onclick="failed('Access blocked')">Access blocked</button>
-          <button class="secondary" onclick="failed('Damaged package')">Damaged package</button>
-          <button class="secondary" onclick="failed('Wrong address')">Wrong address</button>
-          <button class="link" onclick="show('v-stop')">Back</button>
-        </div>
-      </div>
-
-      <!-- LIST -->
-      <div class="view" id="v-list">
-        <div class="appbar"><div class="row"><div><div class="title">Stops</div><div class="meta" id="listMeta">11 done · 31 left</div></div><button class="link" onclick="show(state.started?'v-stop':'v-home')">Back</button></div></div>
-        <div class="body"><ul class="stoplist" id="stoplist"></ul></div>
-      </div>
-
-      <!-- Overlays -->
-      <div class="camera" id="camera">
-        <p>Take proof-of-delivery photo</p>
-        <button class="shutter" onclick="snap()" aria-label="Take photo"></button>
-      </div>
-      <div class="sheet" id="gpsSheet">
-        <div class="inner">
-          <b>You're 300 m from Stop <span id="gpsStop">12</span></b>
-          <p class="note">Mark delivered anyway? This is how we keep delivery fast without adding mis-deliveries.</p>
-          <button class="deliver" style="padding:16px;font-size:18px" onclick="closeSheet();openCamera()">Yes, delivered here</button>
-          <button class="secondary" onclick="closeSheet()">Cancel</button>
-        </div>
-      </div>
-      <div class="toast" id="toast"><span id="toastText">Stop 12 delivered</span><button onclick="undo()">UNDO</button></div>
-      <div class="crash" id="crash"><div><p style="font-size:18px">App closed unexpectedly</p><p class="note" style="color:#aaa">Simulated Android 12/13 crash</p><button class="primary" style="margin-top:20px" onclick="reopen()">Reopen RouteLogic</button></div></div>
     </div>
   </div>
 
-  <!-- DEMO PANEL -->
-  <div class="panel">
-    <h1>Crash-Safe Fast Delivery</h1>
-    <p class="sub">RouteLogic Velocity · B11 + B6 clickable prototype. Use the phone, then try the scenarios below.</p>
+  <aside class="panel">
+    <h1>B11 · Crash-Safe Fast Delivery</h1>
+    <p class="sub">Use the phone as a driver would, then test the conditions behind the moment of misery.</p>
 
-    <h2>Scenarios</h2>
-    <button onclick="toggleSignal()" id="sigBtn">📶 Lose signal (weak rural area)</button>
-    <button onclick="dispatchChange()">🔔 Dispatch changes the route (B6)</button>
-    <button onclick="toggleGps()" id="gpsBtn">📍 Drift 300 m from the stop</button>
-    <button onclick="crash()">💥 Crash the app mid-route</button>
-    <button onclick="reset()">↺ Reset demo</button>
+    <h2>Conditions</h2>
+    <button class="ctl" id="sigBtn" onclick="toggleSignal()">📶 Lose signal</button>
+    <button class="ctl" onclick="crashApp()">💥 Crash the app now</button>
+    <button class="ctl" id="themeBtn" onclick="toggleTheme()">🌙 Dark theme</button>
+    <button class="ctl" onclick="resetDemo()">↺ Reset demo</button>
 
     <h2>This session</h2>
-    <div class="metric"><span>Deliveries confirmed in-app</span><b id="mConfirmed">0</b></div>
-    <div class="metric"><span>Screens to mark delivered</span><b id="mTaps">1 (was 3)</b></div>
-    <div class="metric"><span>Photos waiting to send</span><b id="mQueue">0</b></div>
-    <div class="metric"><span>Stops lost after crash</span><b id="mLost">0</b></div>
-    <p class="note">Today: 3 taps across 3 screens to mark delivered, about 35% of photo uploads fail silently, and a crash loses the remaining route.</p>
-  </div>
+    <div class="m"><span>Deliveries confirmed in-app</span><b id="mConf">0</b></div>
+    <div class="m"><span>Last stop, screen to confirmed</span><b id="mTime">–</b></div>
+    <div class="m"><span>Photos waiting for signal</span><b id="mWait">0</b></div>
+    <div class="m"><span>Crashes · stops lost</span><b id="mCrash">0 · 0</b></div>
+    <p class="foot">Target: 50% → 70% of deliveries confirmed in-app by week 8, and ≥40% less time per stop. Today: 3 screens to mark delivered, about 35% of uploads fail silently, and a crash costs about 20 minutes on the phone.</p>
+  </aside>
 </div>
 
 <script>
+/* State is held in memory only. `device` stands in for on-phone storage and survives a crash;
+   `ui` is screen state and is wiped when the app crashes. */
 const TOTAL = 42;
-const addrs = ["48 Harbour St · rear loading dock","9 Mill Lane","221 Kings Rd · Unit 4","17 Elm Grove","3 Station Approach","66 Quarry Way","102 Park Ave","5 Orchard Close"];
-const state = { started:false, current:12, done:11, online:true, far:false, queue:0, confirmed:0, lastTaps:null, tapCount:0, changed:false, undoTimer:null, lastAction:null };
+const STREETS = ["48 Harbour St","9 Mill Lane","221 Kings Rd · Unit 4","17 Elm Grove","3 Station Approach","66 Quarry Way","102 Park Ave","5 Orchard Close"];
+const NOTES = ["Leave at rear loading dock","Side gate, ring twice","Reception desk","Porch, behind planter","Shop counter","Gate code on label","Front door","Neighbour at no. 7 if out"];
+const addr = n => STREETS[(n - 12 + STREETS.length * 10) % STREETS.length];
+const note = n => NOTES[(n - 12 + NOTES.length * 10) % NOTES.length];
 
-function show(id){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id===id)); if(id==='v-list') renderList(); if(id==='v-stop') renderStop(); }
-function startRoute(){ state.started=true; state.tapCount=0; show('v-stop'); }
-function renderStop(){
-  document.getElementById('stopTitle').textContent = `Stop ${state.current} of ${TOTAL}`;
-  document.getElementById('stopAddr').textContent = addrs[state.current % addrs.length];
-  document.getElementById('pkg').textContent = `1 parcel · #RL-${88200+state.current}`;
-  const g = document.getElementById('gpsPill');
-  g.className = 'pill ' + (state.far?'warn':'good'); g.textContent = state.far ? '📍 300 m away' : '📍 At stop (12 m)';
-  renderUpload();
+function freshDevice() {
+  const stops = [];
+  for (let i = 1; i <= TOTAL; i++) stops.push({ n: i, delivered: i < 12, at: i < 12 ? "09:" + String(i * 3).padStart(2, "0") : null });
+  return { stops, queue: [], confirmed: 0, crashes: 0 };
 }
-function renderUpload(){
-  const u = document.getElementById('uploadPill');
-  if(state.queue===0){ u.className='pill good'; u.textContent='✓ All photos sent'; }
-  else { u.className='pill warn'; u.textContent=`⏳ ${state.queue} photo${state.queue>1?'s':''} will send when signal returns`; }
-  document.getElementById('mQueue').textContent = state.queue;
+function freshUi() { return { screen: "stop", online: true,  openedAt: Date.now(), autoTimer: null, lastStop: null }; }
+let device = freshDevice();
+let ui = freshUi();
+const pending = new Set();   // photos currently uploading
+
+const $ = id => document.getElementById(id);
+const current = () => device.stops.find(s => !s.delivered);
+const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+
+function show(name) {
+  ui.screen = name;
+  for (const [id, key] of [["v-stop","stop"],["v-cam","cam"],["v-done","done"]]) $(id).classList.toggle("on", key === name);
+  if (name === "stop") { ui.openedAt = Date.now(); renderStop(); }
 }
-function renderList(){
-  const ul = document.getElementById('stoplist'); ul.innerHTML='';
-  let order = []; for(let i=1;i<=TOTAL;i++) order.push(i);
-  if(state.changed){ order.splice(order.indexOf(15),1); order.splice(order.indexOf(13),0,15); }
-  order.forEach(i=>{
-    const li=document.createElement('li');
-    if(i<state.current && !(state.changed && i===15)) li.className='done';
-    if(i===state.current) li.className='current';
-    if(state.changed && i===15) li.className='changed';
-    li.innerHTML=`<span class="n">${i<state.current&&li.className==='done'?'✓':i}</span><span>${addrs[i%addrs.length]}${state.changed&&i===15?' · <b>moved by dispatch</b>':''}</span>`;
-    ul.appendChild(li);
-  });
-  document.getElementById('listMeta').textContent = `${state.done} done · ${TOTAL-state.done} left${state.online?'':' · offline copy'}`;
+
+function renderPill(el) {
+  const w = device.queue.length + pending.size;
+  el.className = "pill " + (w ? "wait" : "ok");
+  if (!w) { el.textContent = "✓ All photos sent"; return; }
+  el.textContent = ui.online ? `⏳ Sending ${w} photo${w > 1 ? "s" : ""}…` : `⏳ ${w} photo${w > 1 ? "s" : ""} waiting for signal`;
 }
-function deliver(){ state.tapCount=1; if(state.far){ document.getElementById('gpsStop').textContent=state.current; document.getElementById('gpsSheet').classList.add('show'); state.tapCount++; return;} openCamera(); }
-function closeSheet(){ document.getElementById('gpsSheet').classList.remove('show'); }
-function openCamera(){ document.getElementById('camera').classList.add('show'); }
-function snap(){
-  document.getElementById('camera').classList.remove('show');
-  state.tapCount++;
-  if(!state.online) state.queue++;
-  complete(`Stop ${state.current} delivered${state.online?'':' · photo queued'}`);
+
+function renderStop() {
+  const s = current();
+  const done = device.stops.filter(x => x.delivered).length;
+  $("barfill").style.width = (done / TOTAL * 100) + "%";
+  if (!s) {
+    const w = device.queue.length + pending.size;
+    $("progress").textContent = `${TOTAL} of ${TOTAL} done`;
+    $("stopno").textContent = "Route complete";
+    $("addr").textContent = w ? `${w} photo${w > 1 ? "s" : ""} waiting for signal. Keep the app open.` : "All deliveries recorded.";
+    $("dnote").textContent = "";
+    $("deliverBtn").disabled = true; $("deliverBtn").textContent = "Route complete";
+  } else {
+    $("progress").textContent = `Stop ${s.n} of ${TOTAL} · ${done} done`;
+    $("stopno").textContent = `Stop ${s.n}`;
+    $("addr").textContent = addr(s.n);
+    $("dnote").textContent = note(s.n);
+    $("parcel").textContent = "#RL-" + (88200 + s.n);
+    $("deliverBtn").disabled = false; $("deliverBtn").textContent = "✓ Delivered";
+  }
+  renderPill($("pill"));
+  renderPanel();
 }
-function failed(reason){ state.tapCount=2; complete(`Stop ${state.current}: ${reason}`); }
-function complete(msg){
-  state.lastAction={stop:state.current, queued:!state.online};
-  state.confirmed++; state.done++; state.current++; state.lastTaps=state.tapCount;
-  document.getElementById('mConfirmed').textContent=state.confirmed;
-  show('v-stop');
-  const t=document.getElementById('toast'); document.getElementById('toastText').textContent=msg; t.classList.add('show');
-  clearTimeout(state.undoTimer); state.undoTimer=setTimeout(()=>t.classList.remove('show'),5000);
+
+function renderPanel() {
+  $("mConf").textContent = device.confirmed;
+  $("mWait").textContent = device.queue.length + (ui.online ? 0 : pending.size);
+  $("mCrash").textContent = `${device.crashes} · 0`;
 }
-function undo(){
-  if(!state.lastAction) return;
-  state.current=state.lastAction.stop; state.done--; state.confirmed--;
-  if(state.lastAction.queued) state.queue--;
-  state.lastAction=null;
-  document.getElementById('mConfirmed').textContent=state.confirmed;
-  document.getElementById('toast').classList.remove('show'); show('v-stop');
+
+/* Screen 1 → 2 */
+function tapDelivered() {
+  if (ui.screen !== "stop" || !current()) return;   // a double tap lands after the screen has changed, so it's ignored
+  const s = current();
+  $("camtop").innerHTML = `Stop ${s.n} · <span>${addr(s.n)}</span>`;
+  show("cam");
 }
-function toggleSignal(){
-  state.online=!state.online;
-  document.getElementById('signal').textContent = state.online ? '●●●● 4G' : '○○○○ No signal';
-  document.getElementById('sigBtn').textContent = state.online ? '📶 Lose signal (weak rural area)' : '📶 Restore signal (photos auto-send)';
-  document.getElementById('cachePill').textContent = state.online ? '✓ Saved on device' : '✓ Working offline';
-  if(state.online && state.queue>0){ setTimeout(()=>{ state.queue=0; renderUpload(); }, 900); }
-  renderUpload();
+function cancelCamera() { show("stop"); }       // nothing is recorded
+
+/* Screen 2 → 3: taking the photo is the confirmation */
+function takePhoto() {
+  if (ui.screen !== "cam") return;                   // a second shutter tap can't record the stop twice
+  const s = current(); if (!s) return;
+  s.delivered = true; s.at = clock();          // saved to the phone before the UI says "delivered"
+  device.confirmed++;
+  ui.lastStop = s.n;
+  $("mTime").textContent = ((Date.now() - ui.openedAt) / 1000).toFixed(1) + " s";
+  if (ui.online) upload({ stop: s.n }); else device.queue.push({ stop: s.n });
+
+  $("doneTitle").textContent = `Stop ${s.n} delivered`;
+  $("doneTime").textContent = `${s.at} · Saved on this phone`;
+  const nx = current();
+  $("nextAddr").textContent = nx ? `Stop ${nx.n} · ${addr(nx.n)}` : "None. Route complete.";
+  show("done");
+  renderDonePhoto();
+  startAuto();
+  renderPanel();
 }
-function toggleGps(){ state.far=!state.far; document.getElementById('gpsBtn').textContent = state.far ? '📍 Return to the stop' : '📍 Drift 300 m from the stop'; renderStop(); }
-function dispatchChange(){
-  state.changed=true; const b=document.getElementById('banner'); b.classList.add('show');
-  setTimeout(()=>b.classList.remove('show'), 6000);
+function renderDonePhoto() {
+  const el = $("donePhoto");
+  const queued = device.queue.some(p => p.stop === ui.lastStop);
+  const sending = pending.has(ui.lastStop);
+  el.className = "pill " + (queued || sending ? "wait" : "ok");
+  el.textContent = queued ? "⏳ Photo waiting for signal, will send automatically"
+                 : sending ? "⏳ Photo sending…" : "✓ Photo sent";
 }
-function openChangedRoute(){ document.getElementById('banner').classList.remove('show'); show('v-list'); }
-function crash(){ document.getElementById('crash').classList.add('show'); }
-function reopen(){
-  document.getElementById('crash').classList.remove('show');
-  document.getElementById('mLost').textContent='0';
-  show(state.started?'v-stop':'v-home');
-  const t=document.getElementById('toast'); document.getElementById('toastText').textContent=`Route restored from device · resuming Stop ${state.current}`; t.classList.add('show');
-  clearTimeout(state.undoTimer); state.lastAction=null; state.undoTimer=setTimeout(()=>t.classList.remove('show'),4000);
+
+/* A photo shows as "sent" only after its (simulated) upload succeeds */
+function upload(photo) {
+  pending.add(photo.stop);
+  setTimeout(() => {
+    if (!pending.has(photo.stop)) return;      // cancelled by a crash or reset; it's already back in the queue
+    pending.delete(photo.stop);
+    if (!ui.online) device.queue.push(photo);  // signal dropped mid-upload: keep waiting, never mark sent
+    refresh();
+  }, 700);
+  refresh();
 }
-function reset(){ location.reload(); }
+function flushQueue() {
+  const items = device.queue.splice(0);        // oldest first
+  items.forEach((p, i) => setTimeout(() => upload(p), i * 150));
+  refresh();
+}
+function refresh() {
+  if (ui.screen === "stop") renderStop();
+  if (ui.screen === "done") { renderDonePhoto(); renderPill($("pill")); }
+  renderPanel();
+}
+
+/* Screen 3 → 1: auto-advance after 2 seconds */
+function startAuto() {
+  clearInterval(ui.autoTimer);
+  let left = 2; $("autoText").textContent = `Moving to next stop in ${left}s`;
+  ui.autoTimer = setInterval(() => {
+    left--; if (left <= 0) goNext(); else $("autoText").textContent = `Moving to next stop in ${left}s`;
+  }, 1000);
+}
+function goNext() { clearInterval(ui.autoTimer); hideBanner(); show("stop"); }
+
+/* Conditions */
+function toggleSignal() {
+  ui.online = !ui.online;
+  $("sig").textContent = ui.online ? "▮▮▮▮ 4G" : "No signal";
+  $("sigBtn").textContent = ui.online ? "📶 Lose signal" : "📶 Restore signal (photos send automatically)";
+  if (ui.online) flushQueue(); else refresh();
+}
+function crashApp() {
+  clearInterval(ui.autoTimer);
+  pending.forEach(n => device.queue.push({ stop: n })); pending.clear();   // in-flight photos stay on the phone
+  device.crashes++;
+  const online = ui.online;
+  ui = freshUi(); ui.online = online;          // screen state is wiped
+  $("crash").classList.add("on");
+  renderPanel();
+}
+let bannerTimer = null;
+function relaunch() {
+  $("crash").classList.remove("on");
+  show("stop");                                // rebuilt from the phone's storage
+  const s = current();
+  const b = $("restored");
+  b.textContent = s ? `Route restored · resuming Stop ${s.n} · 0 stops lost` : "Route restored · 0 stops lost";
+  b.classList.add("on");
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(hideBanner, 4000);
+  if (ui.online && device.queue.length) flushQueue();
+}
+function hideBanner() { $("restored").classList.remove("on"); }
+
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = t === "dark" ? "☀️ Light theme" : "🌙 Dark theme";
+}
+function toggleTheme() { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
+function resetDemo() {
+  clearInterval(ui.autoTimer); pending.clear();
+  device = freshDevice(); ui = freshUi();
+  $("sig").textContent = "▮▮▮▮ 4G"; $("sigBtn").textContent = "📶 Lose signal"; $("mTime").textContent = "–";
+  $("crash").classList.remove("on"); hideBanner(); show("stop");
+}
+
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+show("stop");
 </script>
 </body>
 </html>
