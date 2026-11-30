@@ -5,14 +5,14 @@
 
 ## Finalized product hypothesis
 
-> **We believe** that cutting "Mark Delivered" to one tap from the stop screen and putting "Start Route" on the home screen **for frontline delivery drivers running 40+ stops a day** will raise the share of deliveries confirmed in-app from [baseline]% to [target]% within 8 weeks, **because** drivers currently fall back on texting dispatch and paper manifests rather than navigate 3 screens at each doorstep. **We'll know we're right when** in-app confirmations and time to deliver both improve without route optimizer or dispatch adoption dropping, which should lead to better NPS and fewer at-risk renewals.
+> **We believe** that cutting "Mark Delivered" from 3 screens to a single tap-and-photo step on the stop screen and putting "Start Route" on the home screen **for frontline delivery drivers running 40+ stops a day** will raise the share of deliveries confirmed in-app from [baseline]% to [target]% within 8 weeks, **because** drivers currently fall back on texting dispatch and paper manifests rather than navigate 3 screens at each doorstep. **We'll know we're right when** in-app confirmations and time to deliver both improve without route optimizer or dispatch adoption dropping, which should lead to better NPS and fewer at-risk renewals.
 
 ## Success metrics
 
 | Metric | Type | Target | Why it matters |
 |---|---|---|---|
 | % of deliveries confirmed in-app (vs. SMS, WhatsApp or call to dispatch) | Primary (leading) | [baseline]% → [baseline + 20 pts]% by week 8 | Directly measures drivers abandoning the workaround |
-| Median time and taps from arriving at a stop to Mark Delivered | Leading indicator | ≥40% reduction | Measures the doorstep friction itself |
+| Median time per stop, from arriving to Mark Delivered | Leading indicator | ≥40% reduction | Measures the doorstep friction itself |
 | First-attempt proof-of-delivery upload success | Leading indicator | [target]% (from ~65% today) | About 35% of uploads currently fail on weak signal |
 | Driver CSAT, account NPS, renewal rate | Lagging outcome | Month-over-month improvement for 3 months | Links the driver experience to retention and revenue |
 | Daily adoption of route optimizer, live dispatch and compliance checklist | Guardrail | No drop greater than 5% | Protects the core workflows the existing base relies on |
@@ -34,7 +34,7 @@
   4. **Proof of delivery:** Retake the photo up to 3 times, because about 35% of uploads fail on weak signal with no confirmation.
   5. **When the app fails:** Switch to paper or screenshots and call dispatch to have the remaining stops read out, which takes about 20 minutes.
 - **Problem Hook (M1):** We must eliminate the unnecessary complexity from the RouteLogic platform that is hindering our core user base from obtaining value from the product and driving them towards competitive alternative solutions, putting our market leadership and customer renewals at risk.
-- **Value Proposition (M1, revised):** For frontline delivery drivers who spend their whole shift in the RouteLogic app, we will put the actions they repeat all day, Start Route and Mark Delivered, one tap away and make sure deliveries confirm reliably on weak signal. Drivers can then stop relying on texts, calls and paper manifests, and their fleets get a tool their drivers actually use instead of switching to leaner competitors.
+- **Value Proposition (M1, revised):** For frontline delivery drivers who spend their whole shift in the RouteLogic app, we will make the actions they repeat all day fast: Start Route one tap away on the home screen, and Mark Delivered cut from 3 screens to a single tap-and-photo step on the stop screen, and make sure deliveries confirm reliably on weak signal. Drivers can then stop relying on texts, calls and paper manifests, and their fleets get a tool their drivers actually use instead of switching to leaner competitors.
 
 ## Read your data snapshots
 
@@ -58,7 +58,7 @@
   4. **Business outcome:** Satisfaction recovers (CSAT and NPS), fewer accounts move to leaner competitors or general-purpose tools, and renewal rates are protected. That defends the market leadership named in the Problem Hook.
 - **Primary success metrics (leading indicators):**
   - **% of deliveries confirmed in-app** rather than by SMS, WhatsApp or call to dispatch (main metric).
-  - **Median time and taps from arriving at a stop to Mark Delivered.**
+  - **Median time per stop, from arriving to Mark Delivered.**
   - **First-attempt success rate for proof-of-delivery uploads.**
 - **Lagging outcome metrics:** Driver CSAT, account NPS and renewal rate.
 - **Guardrail metrics (must not drop):**
@@ -67,6 +67,6 @@
   - Delivery accuracy and failed-delivery rate.
   - App crash rate on long routes.
 - **Decision window:** 8 weeks from launch to the first decision, then 3 months of monitoring to confirm the trend holds month over month. *(Thresholds are illustrative; set them from your baseline.)*
-  - **Scale:** In-app delivery confirmations rise from [baseline]% to at least [baseline + 20 points]%, and time to Mark Delivered falls by at least 40%, with all guardrails stable.
+  - **Scale:** In-app delivery confirmations rise from [baseline]% to at least [baseline + 20 points]%, and median time per stop falls by at least 40%, with all guardrails stable.
   - **Pivot:** Time to deliver improves but SMS and calls to dispatch don't fall. That means the friction is somewhere else, most likely connectivity or upload reliability, so the focus should move there.
   - **Kill / roll back:** Any guardrail metric falls by more than 5%.
