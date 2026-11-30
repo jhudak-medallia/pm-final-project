@@ -34,13 +34,13 @@ _One urgent sentence fusing the business risk and the user pain, your pitch for 
 
 _Who it's for, the new value, and why it's urgent to launch now._
 
-> For **frontline delivery drivers who spend their whole shift in the RouteLogic app**, we will put the actions they repeat all day, **Start Route and Mark Delivered, one tap away** and make sure deliveries confirm reliably on weak signal. Drivers can then **stop relying on texts, calls and paper manifests**, and their fleets get a tool their drivers actually use **instead of switching to leaner competitors**.
+> For **frontline delivery drivers who spend their whole shift in the RouteLogic app**, we will make the actions they repeat all day fast: **Start Route one tap away on the home screen, and Mark Delivered cut from 3 screens to a single tap-and-photo step on the stop screen**, and make sure deliveries confirm reliably on weak signal. Drivers can then **stop relying on texts, calls and paper manifests**, and their fleets get a tool their drivers actually use **instead of switching to leaner competitors**.
 
 _Revised after Module 2 discovery and Module 3 analysis: the focus moved from dispatchers and fleet coordinators to frontline drivers, where the qualitative and quantitative evidence is strongest._
 
 As part of RouteLogic Velocity, we will audit the current experience against existing user research to separate essential features from legacy noise. We will focus first on the driver actions repeated at every stop: **starting a route (about 30 times a day), marking a delivery, and capturing proof of delivery**. We will make them simpler by:
 
-- Putting Start Route on the home screen and cutting Mark Delivered from 3 taps across 3 screens to one tap from the stop screen.
+- Putting Start Route on the home screen and cutting Mark Delivered from 3 taps across 3 screens to a single tap-and-photo step on the stop screen.
 - Making proof-of-delivery uploads reliable on weak signal, with clear confirmation to the driver.
 - Moving the specialized enterprise capabilities (such as global shipping compliance and executive financial reporting) out of the everyday user's way, while keeping them fully available for the customers and roles that need them.
 
@@ -58,7 +58,7 @@ _Read your hook back as a skeptical stakeholder. If you don't feel the urgency, 
 
 ## 7. Finalized hypothesis _(completed in Module 3)_
 
-> **We believe** that cutting "Mark Delivered" to one tap from the stop screen and putting "Start Route" on the home screen **for frontline delivery drivers running 40+ stops a day** will raise the share of deliveries confirmed in-app from [baseline]% to [target]% within 8 weeks, **because** drivers currently fall back on texting dispatch and paper manifests rather than navigate 3 screens at each doorstep. **We'll know we're right when** in-app confirmations and time to deliver both improve without route optimizer or dispatch adoption dropping, which should lead to better NPS and fewer at-risk renewals.
+> **We believe** that cutting "Mark Delivered" from 3 screens to a single tap-and-photo step on the stop screen and putting "Start Route" on the home screen **for frontline delivery drivers running 40+ stops a day** will raise the share of deliveries confirmed in-app from [baseline]% to [target]% within 8 weeks, **because** drivers currently fall back on texting dispatch and paper manifests rather than navigate 3 screens at each doorstep. **We'll know we're right when** in-app confirmations and time to deliver both improve without route optimizer or dispatch adoption dropping, which should lead to better NPS and fewer at-risk renewals.
 
 See `03-analytics/hypothesis-and-metrics.md` for the full metrics and decision window.
 
