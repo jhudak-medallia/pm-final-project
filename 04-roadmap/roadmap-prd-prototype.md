@@ -28,7 +28,7 @@
 
 1. **Week 0:** Instrument the baseline for in-app confirmation %, taps and time to Mark Delivered, first-attempt POD upload success, and crash rate on long routes.
 2. **Weeks 1–4:** Ship B6 and pin Start Route to the home screen. Ship the Android 12/13 long-route crash fix behind a feature flag.
-3. **Weeks 4–8:** Ship the one-tap Mark Delivered flow with offline stop-list caching and background POD retry. Compare against a holdout cohort.
+3. **Weeks 4–8:** Ship the streamlined Mark Delivered flow (tap Delivered, then take the photo) with offline stop-list caching and background POD retry. Compare against a holdout cohort.
 4. **Week 8:** Decide to scale, pivot or roll back, using the M3 thresholds. Monitor for 3 months after that.
 
 ## PRD snippets
@@ -37,22 +37,22 @@
 - **Goal:** Make in-app confirmation the fastest and most trustworthy option at every stop.
 - **Target user:** A frontline driver running 40+ stops a day, often on weak signal.
 - **Must-haves (B11):**
-  1. One-tap **Mark Delivered** from the stop screen, with failed delivery one more tap away. When an account requires a photo, the Delivered tap opens the camera and the shutter confirms, so there's no extra confirm screen.
+  1. **Mark Delivered in two deliberate steps on one screen:** tap Delivered, which opens the camera, then take the proof-of-delivery photo, which completes the delivery. A literal single tap isn't a viable pattern here. On mobile, a lone tap is too easy to trigger by accident, especially with a package in hand, and it can't capture the photo proof that a complete delivery record needs. The goal is to remove the navigation (3 screens down to 1), not to remove the photo. Failed delivery is one more tap away.
   2. **Start Route** pinned to the home screen.
   3. The stop list is **cached on the device**, so a crash or lost signal never wipes the remaining route.
   4. The Android 12/13 crash on 40+ stop routes is fixed.
   5. **POD photo uploads queue and retry in the background**, with a visible "sent / pending" state.
 - **Must-have (B6):** Push alert when dispatch changes the route, with a tap to open the updated stop list.
 - **Out of scope:** AI ETA (B7), coordinator tooling (B3/B4/B5/B10), exec analytics (B8), and any new driver-facing feature that doesn't remove a tap, a crash or a failed upload.
-- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; ≥40% fewer taps (not counting a required photo shutter) and less time to Mark Delivered; first-attempt POD success above ~65%.
+- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; Mark Delivered goes from 3 taps across 3 screens to tap Delivered + take photo on one screen, with ≥40% less time per stop; first-attempt POD success above ~65%.
 - **Guardrails:** Delivery accuracy and failed-delivery rate may not drop more than 5%. Crash rate on long routes may not increase. Adoption of route optimizer, live dispatch and compliance checklist may not drop more than 5%.
-- **Risk to watch:** One-tap delivery could cause mis-taps. Mitigate with a 5-second undo and a check against the GPS location ("you're 300 m from this stop").
+- **Risk to watch:** A faster flow could cause mis-deliveries. The photo step already acts as a natural confirmation. Back it up with a 5-second undo and a check against the GPS location ("you're 300 m from this stop").
 
 ## Wireframes / prototype
 
 Clickable prototype of B11 + B6: [`04-roadmap/prototype.html`](prototype.html). Download it and open it in a browser. Once GitHub Pages is on, it's also at https://jhudak-medallia.github.io/pm-final-project/04-roadmap/prototype.html.
 
-![Prototype: one-tap Delivered with an offline photo queue, a route-change push alert, and undo](prototype.png)
+![Prototype: Delivered → photo flow with an offline photo queue, a route-change push alert, and undo](prototype.png)
 
 The panel beside the phone runs four scenarios:
 1. **Lose signal:** the photo queues and auto-sends when signal returns.
@@ -77,7 +77,7 @@ The panel beside the phone runs four scenarios:
 ### Check the roadmap before you ship
 
 - **My Now lane: one major project + one quick win, and what each ships:** Both projects improve driver efficiency, save time and drive more in-app engagement.
-  - **Major project, B11 Crash-Safe One-Tap Delivery:** ships one-tap Mark Delivered, Start Route on the home screen, an on-device stop list that survives crashes, and proof-of-delivery photo uploads that retry in the background.
+  - **Major project, B11 Crash-Safe One-Tap Delivery:** ships a Mark Delivered flow of tap Delivered + take photo on one screen (replacing 3 taps across 3 screens), Start Route on the home screen, an on-device stop list that survives crashes, and proof-of-delivery photo uploads that retry in the background.
   - **Quick win, B6 Driver Alert Notifications:** ships push alerts for route changes, so drivers get updates in the app instead of through the WhatsApp group.
 - **My 70 / 20 / 10 check: mix reported in the file matches what I intend to ship:** Yes, the mix aligns with the key persona and goals: **70% core** (B11, B6), **20% adjacent** (B1, B2), **10% explore** (B7).
 - **What I cut, and the "no" I'm protecting the scope from:** The roadmap cuts the admin, coordinator and sales exec feature asks (B3, B4, B5, B8, B10).

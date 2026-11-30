@@ -205,7 +205,7 @@
 
     <h2>This session</h2>
     <div class="metric"><span>Deliveries confirmed in-app</span><b id="mConfirmed">0</b></div>
-    <div class="metric"><span>Taps per delivery (excl. photo shutter)</span><b id="mTaps">–</b></div>
+    <div class="metric"><span>Taps per delivery (Delivered + photo)</span><b id="mTaps">–</b></div>
     <div class="metric"><span>Photos waiting to send</span><b id="mQueue">0</b></div>
     <div class="metric"><span>Stops lost after crash</span><b id="mLost">0</b></div>
     <p class="note">Today: 3 taps across 3 screens to mark delivered, about 35% of photo uploads fail silently, and a crash loses the remaining route.</p>
@@ -252,6 +252,7 @@ function closeSheet(){ document.getElementById('gpsSheet').classList.remove('sho
 function openCamera(){ document.getElementById('camera').classList.add('show'); }
 function snap(){
   document.getElementById('camera').classList.remove('show');
+  state.tapCount++;
   if(!state.online) state.queue++;
   complete(`Stop ${state.current} delivered${state.online?'':' · photo queued'}`);
 }
