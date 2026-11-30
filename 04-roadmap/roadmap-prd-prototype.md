@@ -7,7 +7,7 @@
 ## Strategic anchors
 
 - **Persona (M2):** A frontline delivery driver who runs 40+ stops a day and spends their whole shift in the RouteLogic mobile app.
-- **Primary success metric (M3, leading):** % of deliveries confirmed in-app (vs. SMS, WhatsApp or call to dispatch), [baseline]% → [baseline + 20 pts]% by week 8.
+- **Primary success metric (M3, leading):** % of deliveries confirmed in-app (vs. SMS, WhatsApp or call to dispatch), 50% → 70% by week 8.
 - **Moment of misery (M2):** Drivers trust off-platform channels more than the product. Dispatchers call their WhatsApp group "the real system," and 5 of 7 focus-group drivers carry a paper manifest in case the app crashes. When it crashes mid-route on Android 12/13 (routes of roughly 40+ stops), drivers lose their remaining stops and spend about 20 minutes having dispatch read them out by phone.
 - **Guardrail (M3):** Delivery accuracy and failed-delivery rate, no drop greater than 5%.
 
@@ -33,32 +33,112 @@
 
 ## PRD snippets
 
-- **Problem:** At the doorstep, a driver holding a package needs 3 taps across 3 screens to mark one delivery. The app can't confirm that the proof-of-delivery photo uploaded, and it can crash on long routes. Texting dispatch is faster and safer, so the app stops being the system of record.
-- **Goal:** Make in-app confirmation the fastest and most trustworthy option at every stop.
-- **Target user:** A frontline driver running 40+ stops a day, often on weak signal.
-- **Must-haves (B11):**
-  1. **Mark Delivered in two deliberate steps on one screen:** tap Delivered, which opens the camera, then take the proof-of-delivery photo, which completes the delivery. A literal single tap isn't a viable pattern here. On mobile, a lone tap is too easy to trigger by accident, especially with a package in hand, and it can't capture the photo proof that a complete delivery record needs. The goal is to remove the navigation (3 screens down to 1), not to remove the photo. Failed delivery is one more tap away.
-  2. **Start Route** pinned to the home screen.
-  3. The stop list is **cached on the device**, so a crash or lost signal never wipes the remaining route.
-  4. The Android 12/13 crash on 40+ stop routes is fixed.
-  5. **POD photo uploads queue and retry in the background**, with a visible "sent / pending" state.
-- **Must-have (B6):** Push alert when dispatch changes the route, with a tap to open the updated stop list.
-- **Out of scope:** AI ETA (B7), coordinator tooling (B3/B4/B5/B10), exec analytics (B8), and any new driver-facing feature that doesn't remove a tap, a crash or a failed upload.
-- **Success metrics:** In-app confirmation from [baseline]% to [baseline + 20 pts]%; ≥40% reduction in median time per stop (arriving to Mark Delivered); first-attempt POD success above ~65%.
-- **Guardrails:** Delivery accuracy and failed-delivery rate may not drop more than 5%. Crash rate on long routes may not increase. Adoption of route optimizer, live dispatch and compliance checklist may not drop more than 5%.
-- **Risk to watch:** A faster flow could cause mis-deliveries. The photo step already acts as a natural confirmation. Back it up with a 5-second undo and a check against the GPS location ("you're 300 m from this stop").
+**B11 · Crash-Safe Fast Delivery** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
+
+### 1. The Big Picture
+
+**Vision:** Confirming a delivery in the RouteLogic app becomes faster and safer than texting dispatch, even on a 42-stop route with no signal.
+
+**Press release:**
+
+> *RouteLogic drivers can put the paper manifest away.* A driver running 40+ stops no longer loses the rest of the route when the app crashes. RouteLogic now saves every stop on the phone, so it reopens on the exact stop the driver was on, with zero stops lost and no 20-minute call to dispatch to have the route read out. Marking a delivery is one screen: tap **Delivered**, take the photo, done. That replaces 3 taps across 3 screens with a package in hand.
+>
+> Weak signal no longer means a lost record. Each delivery is saved on the phone the moment the photo is taken. The photo waits in a queue and sends itself when signal returns, and the driver always sees whether it's **Sent** or **Waiting for signal**. Today about 35% of uploads fail silently and drivers retake photos up to 3 times. Now there's no reason to text dispatch "delivered," because the app is the record dispatch can trust.
+
+**Success metrics:**
+- **Primary:** % of deliveries confirmed in-app (vs. SMS, WhatsApp or a call to dispatch) rises from **50% to 70% by week 8**. The leading indicator is a ≥40% reduction in median time per stop, from arriving to Mark Delivered.
+- **Guardrail:** delivery accuracy and failed-delivery rate, **no drop greater than 5%**.
+
+### 2. The Details
+
+**User stories**
+
+1. **Crash recovery (M1).** As a driver on a 40+ stop route, I want the app to reopen on my current stop after a crash, so that I don't lose my remaining stops or spend 20 minutes on the phone with dispatch.
+   - *Acceptance:* After a crash or force-close at any stop, relaunching opens the stop screen for the first undelivered stop within 3 seconds.
+   - *Acceptance:* All 42 of 42 stops and their statuses are intact (0 stops lost).
+   - *Acceptance:* A "Route restored · resuming Stop N" message shows for 4 seconds.
+2. **Fast confirmation (M2).** As a driver at the doorstep with a package in hand, I want to mark the delivery from the stop screen by tapping Delivered and taking the photo, so that confirming in the app is quicker than texting dispatch.
+   - *Acceptance:* Tapping Delivered opens the camera in under 1 second.
+   - *Acceptance:* Taking the photo records the delivery. There's no confirm screen in between and no menu navigation.
+   - *Acceptance:* The flow uses 1 screen plus the camera, instead of today's 3 screens.
+3. **Offline confirmation (M3).** As a driver on a rural route with no signal, I want my delivery saved and my photo sent automatically when signal returns, so that I never retake photos or text dispatch to be sure it counted.
+   - *Acceptance:* With no signal, the delivery is still recorded and the photo shows "Waiting for signal."
+   - *Acceptance:* When signal returns, every queued photo sends with no action from the driver.
+   - *Acceptance:* The status changes to "Sent" only after the upload succeeds.
+
+**Screens to build**
+
+| # | Screen | UI elements |
+|---|---|---|
+| 1 | **Entry point: Stop screen** | Progress ("Stop 12 of 42 · 11 done"); address and delivery note; parcel ID; signal indicator; photo status pill ("All photos sent" or "N waiting for signal"); a large **Delivered** button in the thumb zone (at least 64 px tall, no scrolling); a "Route restored · resuming Stop N" banner shown after a relaunch |
+| 2 | **Feature core: Proof-of-delivery camera** | Full-screen viewfinder; stop number and address overlay so the driver can see which stop they're confirming; large shutter button (taking the photo confirms the delivery); **Cancel** (returns to Stop screen, nothing recorded) |
+| 3 | **Success: Delivery confirmed** | Checkmark with "Stop 12 delivered · 10:42"; "Saved on this phone"; photo status ("Photo sent" or "Photo waiting for signal, will send automatically"); next stop preview; **Next stop →** button; auto-advance to the next Stop screen after 2 seconds |
+
+**Functional requirements** (from the Must list)
+
+1. **FR1 · Saved on the phone (M1).** Every change to the stop list or a stop's status is written to the phone's storage within 1 second, before the UI shows it as done.
+2. **FR2 · Restore after a crash (M1).** On relaunch after a crash, the app opens the first undelivered stop within 3 seconds, with 100% of stops and statuses intact (0 lost on a 42-stop route).
+3. **FR3 · One-screen confirmation (M2).** Delivered is on the Stop screen with no scrolling or menus. Tapping it opens the camera in under 1 second, and taking the photo records the delivery with no extra confirm step.
+4. **FR4 · Time per stop (M2).** Median time from opening the Stop screen to a recorded delivery is at least 40% lower than today's 3-screen flow.
+5. **FR5 · Works with no signal (M3).** 100% of deliveries confirmed with no signal are recorded on the phone and shown as delivered right away. No step in the flow waits on the network.
+6. **FR6 · Automatic photo sending (M3).** Queued photos send automatically, oldest first, when signal returns. They keep retrying until they're sent, and the driver is never asked to retake one.
+7. **FR7 · Honest status (M3).** The photo status always shows the real count ("Sent" or "N waiting for signal"). "Sent" appears only after the upload succeeds.
+
+**Smart behaviors**
+
+| Situation | Outcome |
+|---|---|
+| **If** the photo is taken with no signal | **Then** record the delivery on the phone, show the Success screen with "Photo waiting for signal," and add 1 to the waiting count. |
+| **If** signal returns while photos are waiting | **Then** send them automatically, oldest first, and change the pill to "All photos sent" once the waiting count reaches 0. |
+| **If** the app crashes or is force-closed mid-route | **Then** relaunch on the first undelivered stop with "Route restored · resuming Stop N." Deliveries and waiting photos are kept. |
+| **If** the driver cancels the camera | **Then** return to the Stop screen. The stop stays undelivered and nothing is recorded. |
+| **If** the driver double-taps Delivered or the shutter | **Then** ignore the second tap, so one stop is never recorded twice. |
+| **If** the driver does nothing on the Success screen | **Then** auto-advance to the next stop after 2 seconds. |
+| **If** the last stop is delivered while photos are still waiting | **Then** show "Route complete · N photos waiting for signal, keep the app open." Don't show "All sent." |
+
+**Technical constraints** (what not to build in the prototype)
+- No external APIs, backend, maps, GPS or real camera. Signal, crashes and photo capture are simulated.
+- No login, user accounts or settings.
+- State is held in memory only, in one state object (the useState pattern). A separate in-memory "phone storage" object stands in for on-device storage so a crash can be simulated. No localStorage and no database.
+- A single self-contained HTML file with inline CSS and JS and no external libraries, fonts or CDNs.
+
+### 3. The Logistics
+
+**Features out** (Won't Have, now):
+- Auto-marking a stop delivered on arrival. GPS pins drift up to 200 m, which threatens the accuracy guardrail.
+- Inline AI ETA (B7), at 11% adoption.
+- Signature capture or multiple photos per delivery.
+- Push alerts on route changes (B6). It ships separately as the Now quick win.
+- Full offline maps and turn-by-turn navigation.
+- Coordinator and dispatcher tooling (B3, B4, B5).
+
+Not in this prototype but on the Should list: recording a failed delivery, 5-second undo, a GPS distance check, Start Route on the home screen, and the root-cause fix for the Android 12/13 crash.
+
+**Edge cases**
+
+| Unhappy path | Handling |
+|---|---|
+| A crash happens while the camera is open | The stop stays undelivered, because nothing is recorded until the photo is taken. On relaunch, the driver resumes on that stop. |
+| A crash happens with photos still waiting | Waiting photos are kept on the phone and resume sending after relaunch. The count is unchanged. |
+| Signal flickers during an upload | The photo stays "waiting" until the upload succeeds. It's never marked sent on a partial upload. |
+| A long no-signal stretch (e.g. 15+ stops) | Every stop is still confirmed in the app, and the waiting count grows with no limit on how many deliveries can be confirmed. |
+| The stop was already delivered | The Delivered button shows "Delivered 10:42" and is disabled. |
+| **Safety guard: no false confirmation** | The app never shows "Delivered" or "Sent" for anything that isn't actually recorded or uploaded. A false "Sent" is how drivers learned to distrust the app (silent upload failures). It would push them back to WhatsApp and corrupt the in-app confirmation metric. |
+
+**Decision log**
+1. **Restoring the route is the Must, not fixing the crash's root cause.** Saving every stop on the phone makes any crash cost seconds instead of 20 minutes, whatever caused it. The Android 12/13 root-cause fix is a Should, so the release doesn't wait on a crash investigation of unknown length.
+2. **Failed-delivery recording and the 5-second undo are Shoulds.** Neither is needed to fix the moment of misery: drivers can confirm deliveries in-app without them. Undo still matters for the accuracy guardrail, so it's first in line for the next release.
+
+**Evals** (for the prototype test and the beta)
+1. **Accuracy (0 stops lost):** across 20 simulated crashes at random points on a 42-stop route (including mid-camera and offline), 100% of deliveries and statuses are restored.
+2. **Time on task:** median time from Stop screen to recorded delivery is at least 40% below today's 3-screen flow. Target: at least 4 of 5 test drivers finish a stop without help on the first try.
+3. **Safety trigger (honest status):** 0 cases where "Sent" shows for a photo that hasn't uploaded, across 50 offline-then-online cycles. Any case blocks release.
 
 ## Wireframes / prototype
 
-Clickable prototype of B11 + B6: [`04-roadmap/prototype.html`](prototype.html). Download it and open it in a browser. Once GitHub Pages is on, it's also at https://jhudak-medallia.github.io/pm-final-project/04-roadmap/prototype.html.
+Prototype: [`04-roadmap/prototype.html`](prototype.html). It shows the B11 core flow, Stop screen → tap Delivered → photo → confirmed: deliveries work with no signal, photos send themselves when signal returns, and the route comes back after a crash with 0 stops lost.
 
-![Prototype: Delivered → photo flow with an offline photo queue, a route-change push alert, and undo](prototype.png)
-
-The panel beside the phone runs four scenarios:
-1. **Lose signal:** the photo queues and auto-sends when signal returns.
-2. **Dispatch changes the route:** a B6 push alert opens the updated stop list.
-3. **Drift 300 m from the stop:** a GPS check appears before confirming.
-4. **Crash the app mid-route:** the route restores from the device with 0 stops lost.
+![B11 prototype: Stop screen, confirmation and photo queue](prototype.png)
 
 ---
 
