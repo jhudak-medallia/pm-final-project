@@ -17,10 +17,6 @@ A 30-day, driver-randomized A/B test of **B11 · Crash-Safe Fast Delivery** in R
 | Guardrail metric | Delivery accuracy (no more than 5% relative drop); failed-delivery rate (no more than 5% relative rise); route optimizer and dispatch adoption (no more than 5% relative drop) |
 | Decision rule (ship / kill / pivot) | **Ship** if the lift is positive and significant (p < 0.05) with no guardrail breach. **Iterate** if the lift is positive but not significant. **Kill** if the lift is flat or negative, or any guardrail breaches. Read date fixed at day 30. |
 
-## Findings & decision _(after running it)_
-
-_Pending. The test has not run yet._
-
 ---
 
 ## Full experiment brief

@@ -25,7 +25,7 @@
 
 - **The evidence, a quote or behavior from the research:**
   - **Behavior (complexity):** All 7 focus-group drivers said speed of core actions matters more than any new feature. "Mark Delivered" takes 3 taps across 3 screens, and drivers text dispatch instead.
-  - **Quote (complexity):** New drivers describe the navigation as "menus inside menus." _[TODO: Swap in a direct driver quote about taps or buried actions if your research has one.]_
+  - **Quote (complexity):** New drivers describe the navigation as "menus inside menus."
   - **Behavior (lost trust):** 5 of 7 drivers carry a paper manifest "just in case the app dies."
   - **Quote (cost of failure):** "The app crashed mid-route and lost my remaining stops. I had to call the office to read them to me off a screen. Twenty minutes gone."
   - **Quote (workaround):** "Route optimization sent me down a road that's been closed for months. It doesn't know about traffic or the loading dock round the back. I override it every day."
