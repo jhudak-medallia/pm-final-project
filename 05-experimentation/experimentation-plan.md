@@ -17,10 +17,6 @@ A 30-day, driver-randomized A/B test of **B11 · Crash-Safe Fast Delivery** in R
 | Guardrail metric | Delivery accuracy (no more than 5% relative drop); failed-delivery rate (no more than 5% relative rise); route optimizer and dispatch adoption (no more than 5% relative drop) |
 | Decision rule (ship / kill / pivot) | **Ship** if the lift is positive and significant (p < 0.05) with no guardrail breach. **Iterate** if the lift is positive but not significant. **Kill** if the lift is flat or negative, or any guardrail breaches. Read date fixed at day 30. |
 
-## Findings & decision _(after running it)_
-
-_Pending. The test has not run yet._
-
 ---
 
 ## Full experiment brief
@@ -90,4 +86,4 @@ The driver-level data needed for an exact calculation is not available yet, so t
 > The read date is fixed at the end of 30 days. No results are reviewed before then, apart from a week-1 vs. week-4 novelty check run at the read.
 
 ### Debrief: hardest parameter
-The MDE was the hardest parameter to define. Our M3 aspiration is 70% in-app confirmation (+20 points), but the MDE is the *smallest* lift worth detecting, not the goal. A +3 point lift still means thousands of fewer dispatch calls and paper confirmations across the fleet, so it is worth shipping. Lowering the MDE from +5 to +3 roughly tripled the required sample (1,565 → 4,356 deliveries per arm), because sample size grows with 1/MDE². A 50% baseline is also the highest-variance starting point, which pushes the sample up further. Defining the MDE did change the hypothesis: it now states a +3 point floor rather than implying the full 70% target, and the shipping criteria now test for a significant lift instead of requiring the observed lift to clear the MDE. Working through the sample size also showed that the number of drivers, not the number of deliveries, limits the test. That moved randomization from depots to drivers within each depot, and added a pre-period adjustment to keep the required number of drivers realistic.
+The MDE was the hardest parameter to define. Our M3 aspiration is 70% in-app confirmation (+20 points), but the MDE is the *smallest* lift worth detecting, not the goal. A +3 point lift still means about 240 fewer texts, calls and paper confirmations a day across the 200 variant drivers (about 5,300 over the 30-day test), so it is worth shipping. Lowering the MDE from +5 to +3 roughly tripled the required sample (1,565 → 4,356 deliveries per arm), because sample size grows with 1/MDE². A 50% baseline is also the highest-variance starting point, which pushes the sample up further. Defining the MDE did change the hypothesis: it now states a +3 point floor rather than implying the full 70% target, and the shipping criteria now test for a significant lift instead of requiring the observed lift to clear the MDE. Working through the sample size also showed that the number of drivers, not the number of deliveries, limits the test. That moved randomization from depots to drivers within each depot, and added a pre-period adjustment to keep the required number of drivers realistic.
