@@ -25,7 +25,7 @@
 
 **Enablement & assets:** driver walkthrough and quick-start card; dispatcher training on confirming deliveries in the app instead of WhatsApp; account manager and CS talking points and FAQ; support and help-desk guide for the offline photo queue and route restore; a feature flag and crash monitoring from Engineering.
 
-**Ownership & budget:** the PM owns the overall GTM, positioning and launch decision. Engineering owns the feature flag, crash monitoring and rollout. Customer Success owns account outreach and the case study. Ops and Support own depot briefings and the help desk. Marketing owns the budget for the paid and earned phase. Budget: _[TODO: add an amount or rough size]_.
+**Ownership & budget:** the PM owns the overall GTM, positioning and launch decision. Engineering owns the feature flag, crash monitoring and rollout. Customer Success owns account outreach and the case study. Ops and Support own depot briefings and the help desk. Marketing owns the budget for the paid and earned phase. **Budget:** Phases 1–2 need no new spend; they use existing Engineering, CS and Ops time, plus printing quick-start cards. Marketing sizes the Phase 3 paid and earned budget only after a Ship decision, using the test results to justify it.
 
 **Timeline:**
 - **Phase 1 (days 0–30): A/B test.** 200 drivers per arm, randomly assigned within each depot (see `05-experimentation/experimentation-plan.md`). Only the test accounts are told about it; there's no public announcement.
@@ -47,4 +47,4 @@
 | **Supporting:** Stops lost when the app crashes mid-route (Android 12/13, 40+ stops) | All remaining stops lost; about 20 min on the phone with dispatch to recover | 0 stops lost; route restored when the app reopens | Each crash event, weekly rollup |
 | **Supporting:** Taps to confirm a delivery | 3 taps across 3 screens | 1 tap plus the photo | Checked at launch (product spec) |
 | **Novelty check:** In-app rate in week 1 vs. week 4 for the test group | Test group's week-1 rate | Week-4 lift holds at least +3 points vs. control | Day 30 read |
-| **Lagging (buyer):** Renewal rate for accounts using B11 | _[TODO: get from CS/Finance]_ | _[TODO]_; at minimum, keep the at-risk enterprise account | Quarterly, from the first renewal cycle after launch |
+| **Lagging (buyer):** Renewal rate for accounts using B11 | Current renewal rate, declining for two years along with NPS (M3) | Month-over-month improvement for 3 months (M3), with no drop greater than 5%. The largest enterprise account, now trialing a competitor, renews. | Quarterly, from the first renewal cycle after launch |
